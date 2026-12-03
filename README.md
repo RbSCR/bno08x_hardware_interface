@@ -62,6 +62,8 @@ Though Kilted is no longer supported, a previous version was tested and validate
 | `imu_rate` | `int` | `100` | Rate at which to measure IMU data (Hz). Range: 0 - 400 Hz. see datasheet Figure 6-16 page 50 |
 | `enable_magnetometer` | `bool` | `false` | Enable measuring of magnetic field data. |
 | `magnetometer_rate` | `int` | `100` | Rate at which to measure magnetic field data (Hz). Range: 0 - 100 Hz. see datasheet Figure 6-16 page 50 |
+| `enable_diagnostics` | `bool` | `false` | Enable diagnostic messages |
+| `diagnostics_period` | `double` | `1.0` | Period (sec.) between the diagnostic messages |
 | `enable_mock_mode` | `bool` | `false` | Skip I2C initialisation; publishes identity quaternion and zero velocity/acceleration/magnetic_field |
 
 ### State interfaces

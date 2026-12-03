@@ -2,10 +2,13 @@
 """
 Launch file for the BNO08x IMU hardware interface.
 
-Starts the complete ros2_control stack for the BNO08x IMU, including:
+This launchfile is intended for a urdf where the hardware related
+parameters are set/hardcoded.
+The urdf is intended for a non-magnetometer and non-diagnostics setup.
+
+This launchfile the complete ros2_control stack for the BNO08x IMU,
+with optional:
 - Robot state publisher for TF transforms
-- Controller manager with the BNO08x SensorInterface hardware plugin
-- IMU sensor broadcaster publishing sensor_msgs/Imu to /imu_sensor_broadcaster/imu
 
 Base usage:
     ros2 launch bno08x_hardware_interface bno08x_fixedhwparams.launch.py
@@ -15,8 +18,6 @@ Base usage:
 Example (other) usage:
     <base-usage> enable_mock_mode:=true
     <base-usage> publish_tf:=false
-    <base-usage> broadcast_magnetometer:=true
-    <base-usage> publish_diagnostics:=false
 """
 
 from launch import LaunchDescription
@@ -46,20 +47,10 @@ def generate_launch_description():
                 'Publish a dynamic world→base_link TF from IMU orientation for RViz visualization'
             ),
         ),
-        DeclareLaunchArgument(
-            # TODO(rbscr) diagnostics temporarily default disabled; awaiting ENHANCEMENT
-            'publish_diagnostics',
-            default_value='false',
-            description=(
-                'Run the bno08x_diagnostics companion node to publish sensor health '
-                'and calibration status to /diagnostics at 1 Hz'
-            ),
-        ),
     ]
 
     enable_mock = LaunchConfiguration('enable_mock_mode')
     publish_tf = LaunchConfiguration('publish_tf')
-    publish_diagnostics = LaunchConfiguration('publish_diagnostics')
 
     # Get URDF via xacro
     robot_description_content = Command(
@@ -115,19 +106,7 @@ def generate_launch_description():
         condition=IfCondition(publish_tf),
     )
 
-    # ENHANCEMENT(rbscr) diagnostics_node nog maken (of in hardware_interface opnemen)
-    # Optional: publish sensor health and calibration status to /diagnostics at 1 Hz.
-    # Compatible with rqt_robot_monitor and diagnostic_aggregator.
-    bno08x_diagnostics_node = Node(
-        package='bno08x_hardware_interface',
-        executable='bno08x_diagnostics',
-        name='bno8x_diagnostics',
-        output='screen',
-        parameters=[{
-            'enable_mock_mode': ParameterValue(enable_mock, value_type=str),
-        }],
-        condition=IfCondition(publish_diagnostics),
-    )
+
 
     return LaunchDescription(
         declared_arguments + [
@@ -135,6 +114,5 @@ def generate_launch_description():
             controller_manager_node,
             imu_broadcaster_spawner,
             imu_tf_broadcaster_node,
-            bno08x_diagnostics_node,
         ]
     )
