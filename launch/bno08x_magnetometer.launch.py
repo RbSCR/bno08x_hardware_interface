@@ -80,9 +80,7 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'enable_diagnostics',
             default_value='false',
-            description=(
-                'Enable diagnostics in hardware_interface'
-            ),
+            description='Enable diagnostics in hardware_interface'
         ),
         DeclareLaunchArgument(
             'diagnostics_period',

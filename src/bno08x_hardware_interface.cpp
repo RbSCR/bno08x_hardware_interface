@@ -189,18 +189,12 @@ hardware_interface::CallbackReturn BNO08XHardwareInterface::on_init(
       try {
         diagnostics_period_ = static_cast<double>(std::stod(it->second, nullptr));
       } catch (const std::exception & e) {
-        RCLCPP_ERROR(logger_, "Convert-error diagnostics_rate: %s", e.what());
+        RCLCPP_ERROR(logger_, "Convert-error diagnostics_period: %s", e.what());
         return hardware_interface::CallbackReturn::ERROR;
       }
     }
 
     // check diagnostics rate
-    if (diagnostics_period_ > 10.0) {
-      RCLCPP_ERROR(
-        logger_, "Diagnostics period (%.2f sec.) is greater than max. period (10.0 sec.)",
-        diagnostics_period_);
-      return hardware_interface::CallbackReturn::ERROR;
-    }
     if (diagnostics_period_ <= 0.0) {
       RCLCPP_ERROR(
         logger_, "Diagnostics period (%.2f sec.) is equal to or smaller than zero",
@@ -264,7 +258,7 @@ hardware_interface::CallbackReturn BNO08XHardwareInterface::on_configure(
   RCLCPP_INFO(logger_, "Configuring BNO08X...");
 
   if (enable_mock_) {
-    RCLCPP_INFO(logger_, "Mock mode enabled - skipping communication initialization");
+    RCLCPP_INFO(logger_, "Mock mode enabled - skipping communication and sensor initialization");
 
     // Identity quaternion: represents no rotation (robot aligned with world frame).
     // A zero quaternion is mathematically invalid and would produce NaN in the EKF.
@@ -273,46 +267,47 @@ hardware_interface::CallbackReturn BNO08XHardwareInterface::on_configure(
     hw_orientation_y_ = 0.0;
     hw_orientation_z_ = 0.0;
     // Angular velocity and linear acceleration stay at 0.0 (correct for a stationary mock).
-    return hardware_interface::CallbackReturn::SUCCESS;
-  }
 
-  // Open communication (I2C bus)
-  try {
-    init_communication();
-  } catch (const std::exception & e) {
-    return hardware_interface::CallbackReturn::ERROR;
-  }
-
-  // Init & configure sensor
-  try {
-    init_sensor();
-  } catch (const std::exception & e) {
-    return hardware_interface::CallbackReturn::ERROR;
-  }
-
-  // ENHANCEMENT(rbscr) add chip/sensor info to init_sensor. compare bno0555
-
-  // Log sensor product info
-  RCLCPP_INFO(logger_, "Product-info %s", info_.name.c_str());
-  for (int i = 0; i < bno08x_->prodIds.numEntries; i++) {
-    RCLCPP_INFO(
-      logger_, "  Part: %u  Build: %u Version: %d.%d.%u", bno08x_->prodIds.entry[i].swPartNumber,
-      bno08x_->prodIds.entry[i].swBuildNumber, (int)bno08x_->prodIds.entry[i].swVersionMajor,
-      (int)bno08x_->prodIds.entry[i].swVersionMinor, bno08x_->prodIds.entry[i].swVersionPatch);
-  }
-
-  // Remap the axis
-  sh2_Quaternion_t quat = kAxisRemap.at(axis_remap_);
-  if (!bno08x_->setReorientation(&quat)) {
-    RCLCPP_WARN(
-      logger_, "Failed to remap axis to %s. Continuing with default axis orientation",
-      axis_remap_.c_str());
   } else {
-    RCLCPP_INFO(logger_, "Axis remap to %s succesfull", axis_remap_.c_str());
+    // Open communication (I2C bus)
+    try {
+      init_communication();
+    } catch (const std::exception & e) {
+      return hardware_interface::CallbackReturn::ERROR;
+    }
+
+    // Init & configure sensor
+    try {
+      init_sensor();
+    } catch (const std::exception & e) {
+      return hardware_interface::CallbackReturn::ERROR;
+    }
+
+    // ENHANCEMENT(rbscr) add chip/sensor info to init_sensor. compare bno0555
+
+    // Log sensor product info
+    RCLCPP_INFO(logger_, "Product-info %s", info_.name.c_str());
+    for (int i = 0; i < bno08x_->prodIds.numEntries; i++) {
+      RCLCPP_INFO(
+        logger_, "  Part: %u  Build: %u Version: %d.%d.%u", bno08x_->prodIds.entry[i].swPartNumber,
+        bno08x_->prodIds.entry[i].swBuildNumber, (int)bno08x_->prodIds.entry[i].swVersionMajor,
+        (int)bno08x_->prodIds.entry[i].swVersionMinor, bno08x_->prodIds.entry[i].swVersionPatch);
+    }
+
+    // Remap the axis
+    sh2_Quaternion_t quat = kAxisRemap.at(axis_remap_);
+    if (!bno08x_->setReorientation(&quat)) {
+      RCLCPP_WARN(
+        logger_, "Failed to remap axis to %s. Continuing with default axis orientation",
+        axis_remap_.c_str());
+    } else {
+      RCLCPP_INFO(logger_, "Axis remap to %s succesfull", axis_remap_.c_str());
+    }
   }
 
   // Diagnostics updater
   if (enable_diagnostics_) {
+    RCLCPP_INFO(logger_, "Enabling diagnostics, period=%.2f", diagnostics_period_);
     if (get_node()) {
       updater_ = std::make_shared<diagnostic_updater::Updater>(get_node());
       updater_->setHardwareID(get_hardware_info().name);
@@ -323,10 +318,8 @@ hardware_interface::CallbackReturn BNO08XHardwareInterface::on_configure(
       updater_->add(
         get_hardware_info().name + "_status", this, &BNO08XHardwareInterface::produce_diagnostics);
 
-      RCLCPP_INFO(logger_, "Diagnostics enabled, period=%.2f", diagnostics_period_);
     } else {
-      RCLCPP_WARN(
-        logger_, "Default node is not available. Diagnostics will not be published.");
+      RCLCPP_WARN(logger_, "Default node is not available. Diagnostics will not be published.");
       enable_diagnostics_ = false;
     }
   }

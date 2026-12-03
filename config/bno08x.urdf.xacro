@@ -11,7 +11,7 @@
   <xacro:arg name="enable_magnetometer"  default="false"/>
   <xacro:arg name="magnetometer_rate"    default="100"/>   <!-- See BNO08X datasheet Figure 6-16 page 50-->
   <xacro:arg name="enable_diagnostics"   default="false"/>
-  <xacro:arg name="diagnostics_rate"     default="1.0"/>
+  <xacro:arg name="diagnostics_period"   default="1.0"/>
   <xacro:arg name="enable_mock_mode"     default="false"/>
 
   <!-- Robot links -->
@@ -50,7 +50,7 @@
       <param name="enable_magnetometer">$(arg enable_magnetometer)</param>
       <param name="magnetometer_rate">$(arg magnetometer_rate)</param>
       <param name="enable_diagnostics">$(arg enable_diagnostics)</param>
-      <param name="diagnostics_rate">$(arg diagnostics_rate)</param>
+      <param name="diagnostics_period">$(arg diagnostics_period)</param>
 
       <param name="enable_mock_mode">$(arg enable_mock_mode)</param>   <!-- Simulation mode, no hardware required (default: false) -->
     </hardware>
