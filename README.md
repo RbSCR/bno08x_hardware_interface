@@ -120,7 +120,7 @@ This file default launches the BNO08x with only the IMU enabled.
 The related urdf-file is `bno08x_fixedhwparams.urdf.xacro` and the related controller-config-file
 is `imu_broadcaster.yaml`.
 
-The urdf- and config-file are not configured for the magnetometer.
+The urdf- and config-file are not configured for the magnetometer and the diagnostics are not enabled.
 The urdf-file contains the values of the hardware parameters, the related "launch-parameters" have
 been removed from the launch-file.
 
