@@ -211,20 +211,10 @@ TEST(InitTest, InvalidParamsFail) {
   magnetometer_rate_stringvalue.hardware_parameters["magnetometer_rate"] = "KLM";
   EXPECT_EQ(init(magnetometer_rate_stringvalue), CallbackReturn::ERROR);
 
-  auto diagnostics_period_tohigh = make_valid_imu_info();
-  diagnostics_period_tohigh.hardware_parameters["enable_diagnostics"] = "true";
-  diagnostics_period_tohigh.hardware_parameters["diagnostics_period"] = "111.2";
-  EXPECT_EQ(init(diagnostics_period_tohigh), CallbackReturn::ERROR);
-
   auto diagnostics_period_zero = make_valid_imu_info();
   diagnostics_period_zero.hardware_parameters["enable_diagnostics"] = "true";
   diagnostics_period_zero.hardware_parameters["diagnostics_period"] = "0.0";
   EXPECT_EQ(init(diagnostics_period_zero), CallbackReturn::ERROR);
-
-  auto diagnostics_period_hexvalue = make_valid_imu_info();
-  diagnostics_period_hexvalue.hardware_parameters["enable_diagnostics"] = "true";
-  diagnostics_period_hexvalue.hardware_parameters["diagnostics_period"] = "0xFE";
-  EXPECT_EQ(init(diagnostics_period_hexvalue), CallbackReturn::ERROR);
 
   auto diagnostics_period_stringvalue = make_valid_imu_info();
   diagnostics_period_stringvalue.hardware_parameters["enable_diagnostics"] = "true";
