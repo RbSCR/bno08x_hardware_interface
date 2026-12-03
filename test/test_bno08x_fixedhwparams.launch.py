@@ -65,9 +65,8 @@ def generate_test_description():
 
     launch_args = {
         'enable_magnetometer':  'false',
-        'publish_diagnostics':  'false',
+        'enable_diagnostics':  'false',
     }
-    # TODO(rbscr)  diagnostics temporarily disabled, future enhancement
 
     if not BNO08X_AVAILABLE:
         launch_args['enable_mock_mode'] = 'true'

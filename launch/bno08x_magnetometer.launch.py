@@ -22,10 +22,10 @@ Base usage:
 Example (other) usage:
     <base-usage> i2c_bus:=1 i2c_addr:=4B
     <base-usage> axis_remap:=North-West-Up
+    <base-usage> enable_diagnostics:=true
     <base-usage> enable_mock_mode:=true
     <base-usage> publish_tf:=false
     <base-usage> broadcast_magnetometer:=false
-    <base-usage> publish_diagnostics:=true
 """
 
 from launch import LaunchDescription
@@ -78,6 +78,18 @@ def generate_launch_description():
                 'See datasheet Figure 6-16  page 50.'
         ),
         DeclareLaunchArgument(
+            'enable_diagnostics',
+            default_value='false',
+            description=(
+                'Enable diagnostics in hardware_interface'
+            ),
+        ),
+        DeclareLaunchArgument(
+            'diagnostics_rate',
+            default_value='1',
+            description='Diagnostics rate in Hz.'
+        ),
+        DeclareLaunchArgument(
             'enable_mock_mode',
             default_value='false',
             description='Use mock/simulation mode (no hardware required)'
@@ -97,16 +109,6 @@ def generate_launch_description():
                 'Note: to be usefull also set enable_magnetometer to true'
             ),
         ),
-
-        DeclareLaunchArgument(
-            # TODO(rbscr) diagnostics temporarily default disabled; awaiting ENHANCEMENT
-            'publish_diagnostics',
-            default_value='false',
-            description=(
-                'Run the bno08x_diagnostics companion node to publish sensor health '
-                'and calibration status to /diagnostics at 1 Hz'
-            ),
-        ),
     ]
 
     i2c_bus = LaunchConfiguration('i2c_bus')
@@ -115,10 +117,11 @@ def generate_launch_description():
     imu_rate = LaunchConfiguration('imu_rate')
     enable_magnetometer = LaunchConfiguration('enable_magnetometer')
     magnetometer_rate = LaunchConfiguration('magnetometer_rate')
+    enable_diagnostics = LaunchConfiguration('enable_diagnostics')
+    diagnostics_rate = LaunchConfiguration('diagnostics_rate')
     enable_mock = LaunchConfiguration('enable_mock_mode')
     publish_tf = LaunchConfiguration('publish_tf')
     broadcast_magnetometer = LaunchConfiguration('broadcast_magnetometer')
-    publish_diagnostics = LaunchConfiguration('publish_diagnostics')
 
     # Get URDF via xacro
     robot_description_content = Command(
@@ -140,6 +143,10 @@ def generate_launch_description():
             'enable_magnetometer:=', enable_magnetometer,
             ' ',
             'magnetometer_rate:=', magnetometer_rate,
+            ' ',
+            'enable_diagnostics:=', enable_diagnostics,
+            ' ',
+            'diagnostics_rate:=', diagnostics_rate,
             ' ',
             'enable_mock_mode:=', enable_mock,
         ]
@@ -194,22 +201,6 @@ def generate_launch_description():
         condition=IfCondition(publish_tf),
     )
 
-    # ENHANCEMENT(rbscr) diagnostics_node nog maken (of in hardware_interface opnemen)
-    # Optional: publish sensor health and calibration status to /diagnostics at 1 Hz.
-    # Compatible with rqt_robot_monitor and diagnostic_aggregator.
-    bno08x_diagnostics_node = Node(
-        package='bno08x_hardware_interface',
-        executable='bno08x_diagnostics',
-        name='bno8x_diagnostics',
-        output='screen',
-        parameters=[{
-            'i2c_bus':  i2c_bus,
-            'i2c_addr':    ParameterValue(i2c_addr, value_type=str),
-            'enable_mock_mode': ParameterValue(enable_mock, value_type=str),
-        }],
-        condition=IfCondition(publish_diagnostics),
-    )
-
     return LaunchDescription(
         declared_arguments + [
             robot_state_publisher_node,
@@ -217,6 +208,5 @@ def generate_launch_description():
             imu_broadcaster_spawner,
             magnetometer_broadcaster_spawner,
             imu_tf_broadcaster_node,
-            bno08x_diagnostics_node,
         ]
     )

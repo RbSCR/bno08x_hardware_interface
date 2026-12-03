@@ -42,7 +42,10 @@
       <param name="imu_rate">100</param>                <!-- IMU rate (Hz)-->
       <param name="enable_magnetometer">false</param>   <!-- enable/disable magnetometer -->
       <!-- Note: this urdf is intended for a non-magnetometer setup -->
-      <!-- magnetometer related lines are not present. -->
+      <!-- (other) magnetometer related lines are not present. -->
+      <param name="enable_diagnostics">false</param>   <!-- enable/disable diagnostics -->
+      <!-- Note: this urdf is intended for a non-diagnostics setup -->
+      <!-- (other) diagnostics related lines are not present. -->
 
       <param name="enable_mock_mode">$(arg enable_mock_mode)</param>   <!-- Simulation mode, no hardware required (default: false) -->
     </hardware>

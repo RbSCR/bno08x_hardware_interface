@@ -94,6 +94,29 @@ TEST(InitTest, ValidParams) {
   magnetometer_rate_nonstandard.hardware_parameters["magnetometer_rate"] = "55";
   EXPECT_EQ(init(magnetometer_rate_nonstandard), CallbackReturn::SUCCESS);
 
+  auto diagnostics_enabled = make_valid_imu_info();
+  diagnostics_enabled.hardware_parameters["enable_diagnostics"] = "true";
+  EXPECT_EQ(init(diagnostics_enabled), CallbackReturn::SUCCESS);
+
+  auto diagnostics_disabled = make_valid_imu_info();
+  diagnostics_disabled.hardware_parameters["enable_diagnosics"] = "false";
+  EXPECT_EQ(init(diagnostics_disabled), CallbackReturn::SUCCESS);
+
+  auto diagnostics_period_standard_explicit = make_valid_imu_info();
+  diagnostics_period_standard_explicit.hardware_parameters["enable_diagnostics"] = "true";
+  diagnostics_period_standard_explicit.hardware_parameters["diagnostics_period"] = "1.0";
+  EXPECT_EQ(init(diagnostics_period_standard_explicit), CallbackReturn::SUCCESS);
+
+  auto diagnostics_period_standard_integer_explicit = make_valid_imu_info();
+  diagnostics_period_standard_integer_explicit.hardware_parameters["enable_diagnostics"] = "true";
+  diagnostics_period_standard_integer_explicit.hardware_parameters["diagnostics_period"] = "1";
+  EXPECT_EQ(init(diagnostics_period_standard_integer_explicit), CallbackReturn::SUCCESS);
+
+  auto diagnostics_period_nonstandard = make_valid_imu_info();
+  diagnostics_period_nonstandard.hardware_parameters["enable_diagnostics"] = "true";
+  diagnostics_period_nonstandard.hardware_parameters["diagnostics_period"] = "9.87";
+  EXPECT_EQ(init(diagnostics_period_nonstandard), CallbackReturn::SUCCESS);
+
   auto mock_enabled = make_valid_imu_info();
   mock_enabled.hardware_parameters["enable_mock_mode"] = "true";
   EXPECT_EQ(init(mock_enabled), CallbackReturn::SUCCESS);
@@ -187,6 +210,26 @@ TEST(InitTest, InvalidParamsFail) {
   magnetometer_rate_stringvalue.hardware_parameters["enable_magnetometer"] = "true";
   magnetometer_rate_stringvalue.hardware_parameters["magnetometer_rate"] = "KLM";
   EXPECT_EQ(init(magnetometer_rate_stringvalue), CallbackReturn::ERROR);
+
+  auto diagnostics_period_tohigh = make_valid_imu_info();
+  diagnostics_period_tohigh.hardware_parameters["enable_diagnostics"] = "true";
+  diagnostics_period_tohigh.hardware_parameters["diagnostics_period"] = "111.2";
+  EXPECT_EQ(init(diagnostics_period_tohigh), CallbackReturn::ERROR);
+
+  auto diagnostics_period_zero = make_valid_imu_info();
+  diagnostics_period_zero.hardware_parameters["enable_diagnostics"] = "true";
+  diagnostics_period_zero.hardware_parameters["diagnostics_period"] = "0.0";
+  EXPECT_EQ(init(diagnostics_period_zero), CallbackReturn::ERROR);
+
+  auto diagnostics_period_hexvalue = make_valid_imu_info();
+  diagnostics_period_hexvalue.hardware_parameters["enable_diagnostics"] = "true";
+  diagnostics_period_hexvalue.hardware_parameters["diagnostics_period"] = "0xFE";
+  EXPECT_EQ(init(diagnostics_period_hexvalue), CallbackReturn::ERROR);
+
+  auto diagnostics_period_stringvalue = make_valid_imu_info();
+  diagnostics_period_stringvalue.hardware_parameters["enable_diagnostics"] = "true";
+  diagnostics_period_stringvalue.hardware_parameters["diagnostics_period"] = "NOP";
+  EXPECT_EQ(init(diagnostics_period_stringvalue), CallbackReturn::ERROR);
 }
 
 // ── export_state_interfaces ───────────────────────────────────────────────────

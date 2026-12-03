@@ -68,10 +68,10 @@ def generate_test_description():
         'imu_rate':               '100',
         'enable_magnetometer':    'true',
         'magnetometer_rate':      '100',
+        'enable_diagnostics':     'false',
+        'diagnostics_rate':       '1',
         'broadcast_magnetometer': 'true',
-        'publish_diagnostics':    'false',
     }
-    # TODO(rbscr)  diagnostics temporarily disabled, future enhancement
 
     if not BNO08X_AVAILABLE:
         launch_args['enable_mock_mode'] = 'true'

@@ -17,6 +17,7 @@
 
 #include <string>
 #include <vector>
+#include <memory>
 
 #include "hardware_interface/handle.hpp"
 #include "hardware_interface/hardware_info.hpp"
@@ -25,6 +26,7 @@
 
 #include "rclcpp/macros.hpp"
 #include "rclcpp_lifecycle/state.hpp"
+#include "diagnostic_updater/diagnostic_updater.hpp"
 
 #include "bno08x/bno08x.hpp"
 #include "bno08x/i2c_interface.hpp"
@@ -236,6 +238,22 @@ private:
   void close_hardware();
 
   /**
+   * @brief Produce a set of diagnostics values
+   *
+   * @param stat
+   */
+  void produce_diagnostics(diagnostic_updater::DiagnosticStatusWrapper & stat);
+
+  /**
+   * @brief Helper function mapping a sensor accuracy to it's description
+   *
+   * @param accuracy
+   * @return std::string
+   */
+  static std::string sensor_accuracy_string(int accuracy);
+
+
+  /**
    * @brief Helper funtion to parse a boolean hardware parameter
    *
    * Mirrors the xacro $(arg ...) string convention.
@@ -254,9 +272,15 @@ private:
   uint8_t i2c_addr_{0x4A};  // Default: 0x4A, alternative: 0x4B  Par 1.2.2.1 Datasheet BNO08X
   std::string axis_remap_{"East-North-Up"};
   bool enable_magnetometer_{false};
-  int magnetometer_rate_{100};  // report frequency in Hz.
-  int imu_rate_{100};           // report frequency in Hz.
+  int magnetometer_rate_{100};      // report frequency in Hz.
+  int imu_rate_{100};               // report frequency in Hz.
+  bool enable_diagnostics_{false};
+  double diagnostics_period_{1.0};  // period in seconds
   bool enable_mock_{false};
+
+
+  std::shared_ptr<diagnostic_updater::Updater> updater_;
+
 
   // ROS Timer
   rclcpp::TimerBase::SharedPtr poll_timer_;
@@ -284,6 +308,12 @@ private:
   double hw_magnetic_field_x_{0.0};
   double hw_magnetic_field_y_{0.0};
   double hw_magnetic_field_z_{0.0};
+
+  // sensor accuracy - for diagnostic messages
+  int hw_orientation_accuracy_{0};
+  int hw_angular_velocity_accuracy_{0};
+  int hw_linear_acceleration_accuracy_{0};
+  int hw_magnetic_field_accuracy_{0};
 
   const double microtesla_to_tesla_{1e-6};
 };
