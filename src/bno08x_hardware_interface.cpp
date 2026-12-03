@@ -316,17 +316,17 @@ hardware_interface::CallbackReturn BNO08XHardwareInterface::on_configure(
     if (get_node()) {
       updater_ = std::make_shared<diagnostic_updater::Updater>(get_node());
       updater_->setHardwareID(get_hardware_info().name);
+      updater_->setPeriod(diagnostics_period_);
 
       // TODO(rbscr) change hardwareID, depends on mock-mode
-      // TODO(rbscr) set diagnostics rate
 
       updater_->add(
-        get_hardware_info().name + "_Status", this, &BNO08XHardwareInterface::produce_diagnostics);
+        get_hardware_info().name + "_status", this, &BNO08XHardwareInterface::produce_diagnostics);
 
-      RCLCPP_INFO(logger_, "Diagnostics enabled");
+      RCLCPP_INFO(logger_, "Diagnostics enabled, period=%.2f", diagnostics_period_);
     } else {
       RCLCPP_WARN(
-        logger_, "Default node is not available. Standard diagnostics will not be published.");
+        logger_, "Default node is not available. Diagnostics will not be published.");
       enable_diagnostics_ = false;
     }
   }
