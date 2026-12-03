@@ -80,9 +80,9 @@ def generate_launch_description():
             ),
         ),
         DeclareLaunchArgument(
-            'diagnostics_rate',
-            default_value='1',
-            description='Diagnostics rate in Hz.'
+            'diagnostics_period',
+            default_value='1.0',
+            description='Diagnostics period in sec.'
         ),
         DeclareLaunchArgument(
             'enable_mock_mode',
@@ -105,7 +105,7 @@ def generate_launch_description():
     enable_magnetometer = LaunchConfiguration('enable_magnetometer')
     magnetometer_rate = LaunchConfiguration('magnetometer_rate')
     enable_diagnostics = LaunchConfiguration('enable_diagnostics')
-    diagnostics_rate = LaunchConfiguration('diagnostics_rate')
+    diagnostics_period = LaunchConfiguration('diagnostics_period')
     enable_mock = LaunchConfiguration('enable_mock_mode')
     publish_tf = LaunchConfiguration('publish_tf')
 
@@ -133,7 +133,7 @@ def generate_launch_description():
             ' ',
             'enable_diagnostics:=', enable_diagnostics,
             ' ',
-            'diagnostics_rate:=', diagnostics_rate,
+            'diagnostics_period:=', diagnostics_period,
             ' ',
             'enable_mock_mode:=', enable_mock,
         ]

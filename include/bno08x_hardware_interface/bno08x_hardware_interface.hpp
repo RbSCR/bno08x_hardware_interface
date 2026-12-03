@@ -309,11 +309,11 @@ private:
   double hw_magnetic_field_y_{0.0};
   double hw_magnetic_field_z_{0.0};
 
-  // sensor accuracy - for diagnostic messages
-  int hw_orientation_accuracy_{0};
-  int hw_angular_velocity_accuracy_{0};
-  int hw_linear_acceleration_accuracy_{0};
-  int hw_magnetic_field_accuracy_{0};
+  // sensor accuracy - for diagnostic messages ; default 9 (unknown), actual range 0 - 4
+  int hw_orientation_accuracy_{9};
+  int hw_angular_velocity_accuracy_{9};
+  int hw_linear_acceleration_accuracy_{9};
+  int hw_magnetic_field_accuracy_{9};
 
   const double microtesla_to_tesla_{1e-6};
 };

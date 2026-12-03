@@ -578,29 +578,27 @@ void BNO08XHardwareInterface::produce_diagnostics(
   diagnostic_updater::DiagnosticStatusWrapper & stat) {
   stat.summary(diagnostic_msgs::msg::DiagnosticStatus::OK, "BNO08X-Hardware is OK");
 
-  stat.add("Testing", "test");
-
-  stat.add("Orientation accuracy", sensor_accuracy_string(hw_orientation_accuracy_));
-  stat.add("Angular velocity accuracy", sensor_accuracy_string(hw_angular_velocity_accuracy_));
+  stat.add("orientation accuracy", sensor_accuracy_string(hw_orientation_accuracy_));
+  stat.add("angular velocity accuracy", sensor_accuracy_string(hw_angular_velocity_accuracy_));
   stat.add(
-    "Linear acceleration accuracy", sensor_accuracy_string(hw_linear_acceleration_accuracy_));
+    "linear acceleration accuracy", sensor_accuracy_string(hw_linear_acceleration_accuracy_));
   if (enable_magnetometer_) {
-    stat.add("Magnetic field accuracy", sensor_accuracy_string(hw_magnetic_field_accuracy_));
+    stat.add("magnetic field accuracy", sensor_accuracy_string(hw_magnetic_field_accuracy_));
   }
 }
 
 std::string BNO08XHardwareInterface::sensor_accuracy_string(int accuracy) {
   switch (accuracy) {
     case 0:
-      return "Unreliable";
+      return "unreliable";
     case 1:
-      return "Low";
+      return "low";
     case 2:
-      return "Medium";
+      return "medium";
     case 3:
-      return "High";
+      return "high";
     default:
-      return "Unknown";
+      return "unknown";
   }
 }
 
