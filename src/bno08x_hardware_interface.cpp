@@ -268,7 +268,7 @@ hardware_interface::CallbackReturn BNO08XHardwareInterface::on_configure(
     hw_orientation_z_ = 0.0;
     // Angular velocity and linear acceleration stay at 0.0 (correct for a stationary mock).
 
-  } else {
+  } else {  // No mock
     // Open communication (I2C bus)
     try {
       init_communication();
@@ -282,8 +282,6 @@ hardware_interface::CallbackReturn BNO08XHardwareInterface::on_configure(
     } catch (const std::exception & e) {
       return hardware_interface::CallbackReturn::ERROR;
     }
-
-    // ENHANCEMENT(rbscr) add chip/sensor info to init_sensor. compare bno0555
 
     // Log sensor product info
     RCLCPP_INFO(logger_, "Product-info %s", info_.name.c_str());
@@ -308,18 +306,23 @@ hardware_interface::CallbackReturn BNO08XHardwareInterface::on_configure(
   // Diagnostics updater
   if (enable_diagnostics_) {
     RCLCPP_INFO(logger_, "Enabling diagnostics, period=%.2f", diagnostics_period_);
+
     if (get_node()) {
       updater_ = std::make_shared<diagnostic_updater::Updater>(get_node());
       updater_->setHardwareID(get_hardware_info().name);
       updater_->setPeriod(diagnostics_period_);
 
-      // TODO(rbscr) change hardwareID, depends on mock-mode
-
-      updater_->add(
-        get_hardware_info().name + "_status", this, &BNO08XHardwareInterface::produce_diagnostics);
-
+      if (enable_mock_) {
+        updater_->add(
+          get_hardware_info().name + "_status(mock)", this,
+          &BNO08XHardwareInterface::produce_diagnostics_mock);
+      } else {
+        updater_->add(
+          get_hardware_info().name + "_status", this,
+          &BNO08XHardwareInterface::produce_diagnostics);
+      }
     } else {
-      RCLCPP_WARN(logger_, "Default node is not available. Diagnostics will not be published.");
+      RCLCPP_WARN(logger_, "Default node is not available. Diagnostics are not enabled.");
       enable_diagnostics_ = false;
     }
   }
@@ -577,6 +580,18 @@ void BNO08XHardwareInterface::produce_diagnostics(
     "linear acceleration accuracy", sensor_accuracy_string(hw_linear_acceleration_accuracy_));
   if (enable_magnetometer_) {
     stat.add("magnetic field accuracy", sensor_accuracy_string(hw_magnetic_field_accuracy_));
+  }
+}
+
+void BNO08XHardwareInterface::produce_diagnostics_mock(
+  diagnostic_updater::DiagnosticStatusWrapper & stat) {
+  stat.summary(diagnostic_msgs::msg::DiagnosticStatus::OK, "BNO08X-Hardware (mock) is OK");
+
+  stat.add("orientation accuracy", sensor_accuracy_string(3));
+  stat.add("angular velocity accuracy", sensor_accuracy_string(1));
+  stat.add("linear acceleration accuracy", sensor_accuracy_string(2));
+  if (enable_magnetometer_) {
+    stat.add("magnetic field accuracy", sensor_accuracy_string(3));
   }
 }
 
