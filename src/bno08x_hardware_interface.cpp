@@ -258,7 +258,7 @@ hardware_interface::CallbackReturn BNO08XHardwareInterface::on_configure(
   RCLCPP_INFO(logger_, "Configuring BNO08X...");
 
   if (enable_mock_) {
-    RCLCPP_INFO(logger_, "Mock mode enabled - skipping communication and sensor initialization");
+    RCLCPP_WARN(logger_, "Mock mode enabled - skipping communication and sensor initialization");
 
     // Identity quaternion: represents no rotation (robot aligned with world frame).
     // A zero quaternion is mathematically invalid and would produce NaN in the EKF.

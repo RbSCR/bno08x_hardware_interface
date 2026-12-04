@@ -108,6 +108,9 @@ if(BUILD_TESTING)
   # Tests with IMU broadcaster and magnetometer broadcaster
   add_launch_test(test/test_bno08x_magnetometer.launch.py)
 
+  # Tests with IMU broadcaster and magnetometer broadcaster with diagnostics
+  add_launch_test(test/test_bno08x_magnetometer_diagnostics.launch.py)
+
   # Tests with 'fixed' hardware parameters and without magnetometer broadcaster; IMU broadcaster is always spawned
   add_launch_test(test/test_bno08x_fixedhwparams.launch.py)
 
