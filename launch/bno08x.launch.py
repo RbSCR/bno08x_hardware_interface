@@ -79,7 +79,7 @@ def generate_launch_description():
         ),
         DeclareLaunchArgument(
             'diagnostics_period',
-            default_value='1.1',
+            default_value='1.0',
             description='Diagnostics period in sec.'
         ),
         DeclareLaunchArgument(
