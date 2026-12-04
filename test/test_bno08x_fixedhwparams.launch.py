@@ -257,46 +257,5 @@ class TestBNO08XLaunch(unittest.TestCase):
         )
 
     # ── Diagnostics ──────────────────────────────────────────────
-    # TODO(rbscr)  diagnostics temporarily disabled, future ENHANCEMENT
+    # diagnostics are tested in a separate test: test_bno08x_magnetometer_diagnostics.launch.py
 
-    #def test_diagnostics_topic_published(self):
-    #    """Verify /diagnostics publishes at least one DiagnosticArray message."""
-    #    from diagnostic_msgs.msg import DiagnosticArray
-    #    msgs = _wait_for_topic(
-    #        self.node, '/diagnostics', DiagnosticArray, timeout_sec=15.0)
-    #    self.assertTrue(msgs, '/diagnostics not received within 15 s')
-
-    #def test_diagnostics_status_level_valid(self):
-    #    """Verify the BNO08X DiagnosticStatus level is a valid enum value."""
-    #    from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus
-    #
-    #    # Collect /diagnostics messages for up to 15 s; bno08x_diagnostics publishes
-    #    # at 1 Hz and controller_manager also uses this topic, so we must search all
-    #    # received messages rather than only the first one.
-    #    received = []
-    #    sub = self.node.create_subscription(
-    #        DiagnosticArray, '/diagnostics', received.append, 10)
-    #    deadline = time.time() + 15.0
-    #    bno_status = None
-    #    while time.time() < deadline:
-    #        rclpy.spin_once(self.node, timeout_sec=0.1)
-    #        for msg in received:
-    #            for s in msg.status:
-    #                if 'BNO08X' in s.name:
-    #                    bno_status = s
-    #                    break
-    #            if bno_status:
-    #                break
-    #        if bno_status:
-    #            break
-    #    self.node.destroy_subscription(sub)
-
-    #    self.assertIsNotNone(
-    #        bno_status,
-    #        'No BNO08X DiagnosticStatus found in /diagnostics within 15 s',
-    #    )
-    #    self.assertIn(
-    #        bno_status.level,
-    #        [DiagnosticStatus.OK, DiagnosticStatus.WARN, DiagnosticStatus.ERROR],
-    #        f'Unexpected DiagnosticStatus level: {bno_status.level}',
-    #    )
