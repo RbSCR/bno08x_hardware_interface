@@ -258,4 +258,3 @@ class TestBNO08XLaunch(unittest.TestCase):
 
     # ── Diagnostics ──────────────────────────────────────────────
     # diagnostics are tested in a separate test: test_bno08x_magnetometer_diagnostics.launch.py
-
