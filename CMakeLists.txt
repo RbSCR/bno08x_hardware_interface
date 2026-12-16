@@ -78,6 +78,7 @@ if(BUILD_TESTING)
   # = = = Tests = = =
   find_package(ament_cmake_gtest REQUIRED)
   find_package(ament_cmake_gmock REQUIRED)
+  find_package(ament_cmake_ros REQUIRED)
   find_package(launch_testing_ament_cmake REQUIRED)
 
 
@@ -103,16 +104,24 @@ if(BUILD_TESTING)
   # Uses enable_mock_mode:=true when the sensor is absent so CI always runs all tests.
 
   # Tests without magnetometer broadcaster; IMU broadcaster is always spawned
-  add_launch_test(test/test_bno08x.launch.py)
+  add_launch_test(test/test_bno08x.launch.py
+    RUNNER ${ament_cmake_ros_DIR}/run_test_isolated.py
+  )
 
   # Tests with IMU broadcaster and magnetometer broadcaster
-  add_launch_test(test/test_bno08x_magnetometer.launch.py)
+  add_launch_test(test/test_bno08x_magnetometer.launch.py
+    RUNNER ${ament_cmake_ros_DIR}/run_test_isolated.py
+  )
 
   # Tests with IMU broadcaster and magnetometer broadcaster with diagnostics
-  add_launch_test(test/test_bno08x_magnetometer_diagnostics.launch.py)
+  add_launch_test(test/test_bno08x_magnetometer_diagnostics.launch.py
+    RUNNER ${ament_cmake_ros_DIR}/run_test_isolated.py
+  )
 
   # Tests with 'fixed' hardware parameters and without magnetometer broadcaster; IMU broadcaster is always spawned
-  add_launch_test(test/test_bno08x_fixedhwparams.launch.py)
+  add_launch_test(test/test_bno08x_fixedhwparams.launch.py
+    RUNNER ${ament_cmake_ros_DIR}/run_test_isolated.py
+  )
 
 endif()
 
